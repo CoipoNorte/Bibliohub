@@ -16,11 +16,9 @@ export function ProjectRow({
   const demo = demoUrl(repo);
   return (
     <motion.div
-      layout
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      exit={{ opacity: 0, transition: { duration: 0.15 } }}
-      transition={{ duration: 0.25 }}
+      transition={{ duration: 0.25, delay: Math.min(index, 11) * 0.02 }}
     >
       <button
         onClick={() => onOpen(repo)}

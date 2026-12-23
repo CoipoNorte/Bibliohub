@@ -74,9 +74,9 @@ export function Hero({
               </span>
             </span>
           </a>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <span
-              className={`hidden items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] uppercase tracking-widest sm:flex ${
+              className={`hidden h-9 items-center gap-1.5 rounded-full border px-3 font-mono text-[10px] uppercase leading-none tracking-[0.12em] sm:inline-flex ${
                 live ? "border-moss/40 text-moss" : "border-gold/50 text-gold"
               }`}
             >
@@ -87,7 +87,7 @@ export function Hero({
               href={PROFILE.htmlUrl}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-2 rounded-full border border-ink/70 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-widest text-ink transition-all hover:bg-ink hover:text-paper"
+              className="inline-flex h-9 items-center gap-2 rounded-full border border-ink/70 px-3.5 font-mono text-[11px] uppercase leading-none tracking-[0.12em] text-ink transition-colors hover:bg-ink hover:text-paper"
             >
               <GhIcon size={13} /> @{PROFILE.login}
             </a>
@@ -166,21 +166,18 @@ export function Hero({
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.85 }}
-          className="grid grid-cols-2 border-t border-line md:grid-cols-4"
+          className="grid grid-cols-2 gap-px border-t border-line bg-line md:grid-cols-4"
         >
           {[
             { k: "Registros", v: String(total), s: "volúmenes públicos" },
             { k: "Lenguajes", v: String(langCount), s: "clasificaciones" },
             { k: "Con imagen", v: String(imgCount), s: "con registro visual" },
             { k: "Último pulso", v: fmtDate(lastPush), s: fmtRelative(lastPush) },
-          ].map((it, i) => (
-            <div
-              key={it.k}
-              className={`px-1 py-4 sm:px-4 ${i > 0 ? "border-l border-line" : ""} ${i >= 2 ? "max-md:border-t max-md:border-line" : ""} ${i === 2 ? "max-md:border-l-0" : ""}`}
-            >
-              <div className="font-mono text-[9.5px] uppercase tracking-[0.22em] text-ink-3">{it.k}</div>
-              <div className="mt-1 font-display text-2xl font-semibold text-ink sm:text-3xl">{it.v}</div>
-              <div className="font-mono text-[9.5px] uppercase tracking-widest text-ink-3">{it.s}</div>
+          ].map((it) => (
+            <div key={it.k} className="bg-paper px-3 py-4 sm:px-4">
+              <div className="font-mono text-[9.5px] uppercase leading-none tracking-[0.18em] text-ink-3">{it.k}</div>
+              <div className="mt-1.5 font-display text-2xl font-semibold leading-none text-ink sm:text-3xl">{it.v}</div>
+              <div className="mt-1.5 font-mono text-[9.5px] uppercase leading-none tracking-[0.12em] text-ink-3">{it.s}</div>
             </div>
           ))}
         </motion.div>

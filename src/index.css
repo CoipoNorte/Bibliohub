@@ -23,6 +23,14 @@
 
 html {
   background: var(--color-paper);
+  scroll-behavior: smooth;
+  scroll-padding-top: 8.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 body {
@@ -46,7 +54,7 @@ body {
   inset: -50%;
   width: 200%;
   height: 200%;
-  z-index: 60;
+  z-index: 30;
   opacity: 0.55;
   mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 300 300' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 0.05'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -57,7 +65,7 @@ body {
   pointer-events: none;
   position: fixed;
   inset: 0;
-  z-index: 59;
+  z-index: 29;
   background: radial-gradient(ellipse 120% 90% at 50% 0%, transparent 55%, rgba(46, 38, 24, 0.10) 100%);
 }
 
@@ -148,11 +156,23 @@ input[type="search"]::-webkit-search-cancel-button {
   display: none;
 }
 
+select option {
+  background: var(--color-card);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
 kbd.key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
   font-family: var(--font-mono);
   font-size: 10px;
   line-height: 1;
-  padding: 4px 5px;
   border: 1px solid var(--color-line-2);
   border-bottom-width: 2px;
   border-radius: 4px;

@@ -27,6 +27,14 @@ tocar el código.
   **fecha** (recientes / antiguos), por **estrellas**, interruptor **"Con imagen"**
   y chips por **lenguaje** con contadores.
 - **Dos vistas** — *fichas* (tarjetas catalográficas) e *índice* (lista de estantería).
+- **Navegación en la URL** — filtros, orden y vista quedan en la dirección
+  (`?q=ajedrez&orden=az&lenguaje=TypeScript`), y cada ficha tiene enlace
+  directo (`&ficha=Raton`). El botón atrás del navegador cierra la ficha o
+  restaura la búsqueda anterior.
+- **Carga progresiva** — la estantería amplía de 24 en 24 registros al bajar.
+  El botón *Cargar más* sigue disponible como respaldo.
+- **Barra de filtros adaptable** — en móvil los filtros se pliegan tras un
+  botón con contador; buscador, orden y vista siempre miden lo mismo.
 - **Ficha completa por proyecto** — portada, galería de capturas (si el README
   las tiene), datos bibliográficos (clasificación, incorporación, última
   revisión, licencia, volumen), link a GitHub + demo en vivo, y *préstamo de
@@ -36,8 +44,9 @@ tocar el código.
 - **Escaneo perezoso** — al abrir una ficha sin imagen conocida, se analiza su
   README en el momento buscando capturas/logos y se guarda en caché.
 - **Detalles** — teclado (`/` busca, `Esc` cierra, `←/→` cambia de ficha),
-  imágenes en duo-tono que cobran color al hover, marquee de lenguajes,
-  sello circular giratorio, diseño responsive.
+  foco atrapado dentro de la ficha, enlace *Saltar al catálogo*, imágenes en
+  duo-tono que cobran color al hover, marquee de lenguajes, sello circular
+  giratorio, diseño responsive.
 
 ## 🔎 Los filtros, explicados
 
@@ -80,14 +89,16 @@ un único `index.html`, así que GitHub Pages lo sirve sin configurar rutas.
 
 ```
 Bibliohub/
-├─ deploy.bat              ← config + build + deploy automáticos
+├─ deploy.bat              ← config + build + deploy automáticos (Windows)
+├─ deploy.sh               ← lo mismo para macOS / Linux
 ├─ index.html              ← título, fuentes, favicon SVG
-├─ vite.config.ts          ← base "/Bibliohub/" (la pone deploy.bat)
+├─ vite.config.ts          ← base "/Bibliohub/" (la pone el script)
 ├─ src/
 │  ├─ App.tsx              ← estado global: filtros, sync, ficha
 │  ├─ index.css            ← tema papel/tinta, grano, sellos
 │  ├─ data/meta.ts         ← portadas curadas + snapshot offline
 │  ├─ lib/github.ts        ← API, caché, escaneo de READMEs, orden/filtros
+│  ├─ lib/url.ts           ← estado de la vista en la URL (deep links)
 │  └─ components/
 │     ├─ Hero.tsx          ← titular, sello giratorio, estadísticas
 │     ├─ Controls.tsx      ← buscador, orden, "Con imagen", lenguajes, vistas
@@ -133,7 +144,16 @@ El script es auto-suficiente e idempotente. Hace los 6 pasos solo:
 > git config --global user.email "tu@email.com"
 > ```
 
-### Opción B — a mano (o macOS/Linux)
+### Opción B — `deploy.sh` (macOS / Linux)
+
+Mismo trabajo que `deploy.bat`, en bash:
+
+```bash
+chmod +x deploy.sh
+./deploy.sh
+```
+
+### Opción C — a mano
 
 ```bash
 npm install

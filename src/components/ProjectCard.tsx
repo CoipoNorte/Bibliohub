@@ -19,11 +19,9 @@ export function ProjectCard({
 
   return (
     <motion.article
-      layout
-      initial={{ opacity: 0, y: 22 }}
+      initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.18 } }}
-      transition={{ type: "spring", stiffness: 260, damping: 30 }}
+      transition={{ duration: 0.35, delay: Math.min(index, 11) * 0.025, ease: [0.22, 1, 0.36, 1] }}
       className="group relative"
     >
       <button
@@ -36,7 +34,7 @@ export function ProjectCard({
 
         <div className="card-shadow rounded-[3px] border border-line bg-card transition-all duration-300 group-hover:-translate-y-1.5 group-hover:card-shadow-hover overflow-hidden">
           {/* cabecera de ficha */}
-          <div className="flex items-center justify-between px-3.5 pt-2.5 pb-2 font-mono text-[10px] uppercase tracking-[0.18em] text-ink-3">
+          <div className="flex items-center justify-between px-3.5 pt-2.5 pb-2 font-mono text-[10px] uppercase leading-none tracking-[0.18em] text-ink-3">
             <span>Ficha Nº {pad(index)}</span>
             <span>{year}</span>
           </div>
@@ -77,7 +75,7 @@ export function ProjectCard({
               {repo.description ?? "Registro sin descripción archivada."}
             </p>
 
-            <div className="mt-3 flex items-center justify-between border-t border-line pt-2.5 font-mono text-[10px] tracking-wide text-ink-3">
+            <div className="mt-3 flex items-center justify-between gap-2 border-t border-line pt-2.5 font-mono text-[10px] leading-none tracking-wide text-ink-3">
               <span className="flex items-center gap-1.5">
                 <span
                   className="inline-block h-2 w-2 rounded-full ring-1 ring-ink/15"
@@ -85,7 +83,7 @@ export function ProjectCard({
                 />
                 <span className="uppercase">{repo.language ?? "txt"}</span>
               </span>
-              <span className="flex items-center gap-3">
+              <span className="flex shrink-0 items-center gap-3">
                 {repo.stargazers_count > 0 && (
                   <span className="flex items-center gap-1 text-ink-2">
                     <Star size={10} className="fill-gold text-gold" />

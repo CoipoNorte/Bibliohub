@@ -13,27 +13,65 @@ import {
   getFallbackRepos,
   getLastSync,
   haystack,
+  normalize,
+  SORTS,
   sortRepos,
   type Repo,
   type SortId,
   type ViewMode,
 } from "@/lib/github";
+import { hasFichaEntry, readUrl, writeUrl } from "@/lib/url";
 
 const PAGE = 24;
 
 export default function App() {
+  const [initial] = useState(readUrl);
+
   const [repos, setRepos] = useState<Repo[]>(() => getFallbackRepos());
   const [live, setLive] = useState(false);
-  const [query, setQuery] = useState("");
-  const [sort, setSort] = useState<SortId>("recent");
-  const [onlyImg, setOnlyImg] = useState(false);
-  const [lang, setLang] = useState<string | null>(null);
-  const [view, setView] = useState<ViewMode>("grid");
+  const [query, setQuery] = useState(initial.q);
+  const [sort, setSort] = useState<SortId>(initial.sort);
+  const [onlyImg, setOnlyImg] = useState(initial.onlyImg);
+  const [lang, setLang] = useState<string | null>(initial.lang);
+  const [view, setView] = useState<ViewMode>(initial.view);
   const [limit, setLimit] = useState(PAGE);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(initial.ficha);
   const [syncing, setSyncing] = useState(false);
   const [syncAt, setSyncAt] = useState<number | null>(() => getLastSync());
   const searchRef = useRef<HTMLInputElement | null>(null);
+  const selectedRef = useRef<string | null>(initial.ficha);
+
+  // ── navegación: la URL es la fuente de verdad ──
+  const navigate = useCallback(
+    (ficha: string | null, mode: "push" | "replace" = "replace") => {
+      writeUrl({ q: query, sort, lang, onlyImg, view, ficha }, mode);
+    },
+    [query, sort, lang, onlyImg, view]
+  );
+
+  useEffect(() => {
+    selectedRef.current = selected;
+  }, [selected]);
+
+  // filtros → URL (sin crear entradas nuevas en el historial)
+  useEffect(() => {
+    writeUrl({ q: query, sort, lang, onlyImg, view, ficha: selectedRef.current });
+  }, [query, sort, lang, onlyImg, view]);
+
+  // el botón atrás/adelante del navegador restaura la vista
+  useEffect(() => {
+    const onPop = () => {
+      const s = readUrl();
+      setQuery(s.q);
+      setSort(s.sort);
+      setLang(s.lang);
+      setOnlyImg(s.onlyImg);
+      setView(s.view);
+      setSelected(s.ficha);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
 
   // ── sincronización con GitHub (al cargar y bajo demanda) ──
   const doSync = useCallback(() => {
@@ -88,14 +126,12 @@ export default function App() {
   );
 
   const filtered = useMemo(() => {
-    const tokens = query.trim().split(/\s+/).filter(Boolean).map((t) => t);
+    const tokens = query.trim().split(/\s+/).filter(Boolean);
     let out = repos;
     if (lang) out = out.filter((r) => r.language === lang);
     if (onlyImg) out = out.filter((r) => Boolean(r.img));
     if (tokens.length) {
-      const normed = tokens.map((t) =>
-        t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
-      );
+      const normed = tokens.map(normalize);
       out = out.filter((r) => {
         const h = haystack(r);
         return normed.every((t) => h.includes(t));
@@ -108,30 +144,53 @@ export default function App() {
   const hasFilters = query.trim() !== "" || onlyImg || lang !== null;
 
   // ── ficha seleccionada ──
-  const selectedIndex = selected ? filtered.findIndex((r) => r.name === selected) : -1;
-  const selectedRepo = selectedIndex >= 0 ? filtered[selectedIndex] : null;
+  // si el enlace directo apunta a una ficha fuera del filtro actual, se abre igual
+  const pool = useMemo(
+    () => (selected && !filtered.some((r) => r.name === selected) ? repos : filtered),
+    [filtered, repos, selected]
+  );
+  const selectedIndex = selected ? pool.findIndex((r) => r.name === selected) : -1;
+  const selectedRepo = selectedIndex >= 0 ? pool[selectedIndex] : null;
 
-  const openRepo = useCallback((r: Repo) => setSelected(r.name), []);
+  const openRepo = useCallback(
+    (r: Repo) => {
+      navigate(r.name, "push");
+      setSelected(r.name);
+    },
+    [navigate]
+  );
+
+  const closeModal = useCallback(() => {
+    if (hasFichaEntry()) {
+      window.history.back();
+      return;
+    }
+    navigate(null);
+    setSelected(null);
+  }, [navigate]);
 
   const gotoIndex = useCallback(
     (i: number) => {
-      if (!filtered.length) return;
-      const next = ((i % filtered.length) + filtered.length) % filtered.length;
-      setSelected(filtered[next].name);
+      if (!pool.length) return;
+      const next = ((i % pool.length) + pool.length) % pool.length;
+      const name = pool[next].name;
+      navigate(name);
+      setSelected(name);
     },
-    [filtered]
+    [pool, navigate]
   );
 
   // ── teclado ──
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
-      const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) || target.isContentEditable;
+      const typing =
+        /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) || target.isContentEditable;
       if (e.key === "/" && !typing) {
         e.preventDefault();
         searchRef.current?.focus();
       } else if (e.key === "Escape" && selected) {
-        setSelected(null);
+        closeModal();
       } else if (selected && e.key === "ArrowRight") {
         gotoIndex(selectedIndex + 1);
       } else if (selected && e.key === "ArrowLeft") {
@@ -140,7 +199,7 @@ export default function App() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [selected, selectedIndex, gotoIndex]);
+  }, [selected, selectedIndex, gotoIndex, closeModal]);
 
   // bloquea el scroll del fondo cuando hay ficha abierta
   useEffect(() => {
@@ -149,6 +208,22 @@ export default function App() {
       document.body.style.overflow = "";
     };
   }, [selected]);
+
+  // carga progresiva al llegar al final de la estantería
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setLimit((l) => (l < filtered.length ? l + PAGE : l));
+      },
+      { rootMargin: "600px 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [filtered.length, visible.length]);
 
   const handleEnrich = useCallback((name: string, imgs: string[]) => {
     setRepos((rs) =>
@@ -172,7 +247,7 @@ export default function App() {
   };
 
   const sortLabel = useMemo(
-    () => ({ recent: "última actividad", oldest: "más antiguos primero", az: "A → Z", za: "Z → A", stars: "más estrellas" })[sort],
+    () => SORTS.find((s) => s.id === sort)?.label ?? "Recientes",
     [sort]
   );
 
@@ -181,9 +256,22 @@ export default function App() {
       <div className="grain-overlay" aria-hidden="true" />
       <div className="vignette" aria-hidden="true" />
 
-      <Hero total={repos.length} imgCount={imgCount} langCount={langs.length} lastPush={lastPush} live={live} />
+      <a
+        href="#catalogo"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-sm focus:bg-ink focus:px-4 focus:py-2 focus:font-mono focus:text-[11px] focus:uppercase focus:tracking-widest focus:text-paper"
+      >
+        Saltar al catálogo
+      </a>
 
-      <main id="catalogo" className="scroll-mt-4">
+      <Hero
+        total={repos.length}
+        imgCount={imgCount}
+        langCount={langs.length}
+        lastPush={lastPush}
+        live={live}
+      />
+
+      <main id="catalogo" className="scroll-mt-32">
         <Controls
           query={query}
           onQuery={setQuery}
@@ -197,38 +285,38 @@ export default function App() {
           onLang={setLang}
           view={view}
           onView={setView}
+          hasFilters={hasFilters}
+          onReset={resetFilters}
           searchRef={searchRef}
         />
 
-        <section className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12" aria-live="polite">
+        <section className="mx-auto max-w-[1400px] px-4 sm:px-8 lg:px-12">
           {/* línea de estado */}
-          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line py-3">
-            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-ink-3">
-              Mostrando{" "}
-              <span className="text-ink">{filtered.length ? `1–${Math.min(visible.length, filtered.length)}` : "0"}</span> de{" "}
-              <span className="text-ink">{filtered.length}</span> registros · orden {sortLabel}
-              {lang && <span className="text-accent"> · {lang}</span>}
-              {onlyImg && <span className="text-accent"> · solo con imagen</span>}
-            </p>
-            <div className="flex items-center gap-4">
-              {hasFilters && (
-                <button
-                  onClick={resetFilters}
-                  className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-ink-2 transition-colors hover:text-accent"
-                >
-                  <RotateCcw size={10} /> limpiar filtros
-                </button>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line py-2.5">
+            <p
+              aria-live="polite"
+              className="font-mono text-[10px] uppercase leading-none tracking-[0.18em] text-ink-3"
+            >
+              <span className="text-ink">{filtered.length}</span>{" "}
+              {filtered.length === 1 ? "registro" : "registros"}
+              {filtered.length > 0 && (
+                <span className="hidden sm:inline">
+                  {" · "}en pantalla <span className="text-ink-2">{visible.length}</span>
+                </span>
               )}
-              <button
-                onClick={doSync}
-                disabled={syncing}
-                title={live ? "Volver a sincronizar con GitHub" : "Reintentar sincronización con GitHub"}
-                className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-ink-2 transition-colors hover:text-accent disabled:opacity-50"
-              >
-                <RefreshCw size={11} className={syncing ? "animate-spin" : ""} />
-                {syncAt ? `sync ${fmtRelative(new Date(syncAt).toISOString())}` : "sincronizar"}
-              </button>
-            </div>
+              {" · "}orden <span className="text-ink-2">{sortLabel}</span>
+              {lang && <span className="text-accent"> · {lang}</span>}
+              {onlyImg && <span className="text-accent"> · con imagen</span>}
+            </p>
+            <button
+              onClick={doSync}
+              disabled={syncing}
+              title={live ? "Volver a sincronizar con GitHub" : "Reintentar sincronización con GitHub"}
+              className="inline-flex h-7 items-center gap-1.5 rounded-full border border-line-2 px-2.5 font-mono text-[10px] uppercase leading-none tracking-[0.12em] text-ink-2 transition-colors hover:border-ink-3 hover:text-accent disabled:opacity-50"
+            >
+              <RefreshCw size={11} className={syncing ? "animate-spin" : ""} />
+              {syncAt ? `sync ${fmtRelative(new Date(syncAt).toISOString())}` : "sincronizar"}
+            </button>
           </div>
 
           {/* resultados */}
@@ -240,7 +328,9 @@ export default function App() {
             >
               <div className="stamp-frame flex rotate-[-4deg] items-center gap-2.5 rounded-[3px] px-5 py-3 text-accent">
                 <Stamp size={18} />
-                <span className="font-mono text-sm font-bold uppercase tracking-[0.3em]">Sin resultados</span>
+                <span className="font-mono text-sm font-bold uppercase tracking-[0.3em]">
+                  Sin resultados
+                </span>
               </div>
               <p className="mt-6 max-w-xs text-[0.9rem] leading-relaxed text-ink-2">
                 Ningún registro del catálogo coincide con esa consulta. Prueba
@@ -248,21 +338,19 @@ export default function App() {
               </p>
               <button
                 onClick={resetFilters}
-                className="mt-5 flex items-center gap-2 rounded-sm border border-ink/70 px-4 py-2 font-mono text-[11px] uppercase tracking-widest text-ink transition-all hover:bg-ink hover:text-paper"
+                className="mt-5 inline-flex items-center gap-2 rounded-sm border border-ink/70 px-4 py-2 font-mono text-[11px] uppercase tracking-widest text-ink transition-colors hover:bg-ink hover:text-paper"
               >
                 <RotateCcw size={12} /> Restablecer catálogo
               </button>
             </motion.div>
           ) : view === "grid" ? (
-            <motion.div layout className="grid grid-cols-1 gap-5 py-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              <AnimatePresence>
-                {visible.map((repo, i) => (
-                  <ProjectCard key={repo.name} repo={repo} index={i} onOpen={openRepo} />
-                ))}
-              </AnimatePresence>
-            </motion.div>
+            <div className="grid grid-cols-1 gap-5 py-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {visible.map((repo, i) => (
+                <ProjectCard key={repo.name} repo={repo} index={i} onOpen={openRepo} />
+              ))}
+            </div>
           ) : (
-            <motion.div layout className="py-5">
+            <div className="py-3">
               <div className="hidden grid-cols-[3.6rem_minmax(0,1.2fr)_minmax(0,1fr)_7rem_6.5rem] gap-x-4 border-b border-ink/40 px-2 pb-1.5 font-mono text-[9px] uppercase tracking-[0.2em] text-ink-3 sm:grid">
                 <span>Nº</span>
                 <span>Título</span>
@@ -270,26 +358,27 @@ export default function App() {
                 <span>Clasif.</span>
                 <span className="text-right">Revisión</span>
               </div>
-              <AnimatePresence>
-                {visible.map((repo, i) => (
-                  <ProjectRow key={repo.name} repo={repo} index={i} onOpen={openRepo} />
-                ))}
-              </AnimatePresence>
-            </motion.div>
+              {visible.map((repo, i) => (
+                <ProjectRow key={repo.name} repo={repo} index={i} onOpen={openRepo} />
+              ))}
+            </div>
           )}
 
-          {/* cargar más */}
+          {/* carga progresiva */}
           {visible.length < filtered.length && (
-            <div className="flex justify-center pb-6">
+            <div ref={sentinelRef} className="flex flex-col items-center gap-2 pb-8">
               <button
                 onClick={() => setLimit((l) => l + PAGE)}
-                className="group flex items-center gap-3 rounded-sm border border-line-2 bg-card px-6 py-3 font-mono text-[11px] uppercase tracking-[0.25em] text-ink transition-all hover:border-ink hover:bg-ink hover:text-paper"
+                className="group inline-flex items-center gap-3 rounded-md border border-line-2 bg-card px-6 py-3 font-mono text-[11px] uppercase leading-none tracking-[0.22em] text-ink transition-colors hover:border-ink hover:bg-ink hover:text-paper"
               >
                 Cargar más registros
-                <span className="rounded-sm bg-paper-2 px-1.5 py-0.5 text-[9px] text-ink-3 group-hover:bg-paper/15 group-hover:text-paper/70">
+                <span className="rounded-sm bg-paper-2 px-1.5 py-0.5 text-[9px] tabular-nums text-ink-3 group-hover:bg-paper/15 group-hover:text-paper/70">
                   +{Math.min(PAGE, filtered.length - visible.length)}
                 </span>
               </button>
+              <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-ink-3">
+                o sigue bajando
+              </span>
             </div>
           )}
         </section>
@@ -303,9 +392,9 @@ export default function App() {
           <DetailModal
             key={selectedRepo.name}
             repo={selectedRepo}
-            index={selectedIndex}
-            total={filtered.length}
-            onClose={() => setSelected(null)}
+            index={Math.max(selectedIndex, 0)}
+            total={pool.length}
+            onClose={closeModal}
             onPrev={() => gotoIndex(selectedIndex - 1)}
             onNext={() => gotoIndex(selectedIndex + 1)}
             onEnrich={handleEnrich}
