@@ -35,7 +35,7 @@ function Field({ k, v }: { k: string; v: string }) {
       <dt className="shrink-0 font-mono text-[9.5px] uppercase leading-none tracking-[0.18em] text-ink-3">
         {k}
       </dt>
-      <dd className="truncate text-right text-[0.8rem] leading-snug text-ink">{v}</dd>
+      <dd className="min-w-0 break-words text-right text-[0.8rem] leading-snug text-ink">{v}</dd>
     </div>
   );
 }
@@ -148,7 +148,7 @@ export function DetailModal({
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 18, scale: 0.98, transition: { duration: 0.16 } }}
         transition={{ type: "spring", stiffness: 260, damping: 28 }}
-        className="flex max-h-[94dvh] w-full max-w-[920px] flex-col overflow-hidden rounded-md border border-ink/70 bg-card shadow-[10px_10px_0_rgba(30,27,20,0.85)]"
+        className="flex max-h-[94dvh] w-full min-w-0 max-w-[920px] flex-col overflow-hidden rounded-md border border-ink/70 bg-card shadow-[10px_10px_0_rgba(30,27,20,0.85)]"
       >
         {/* cabecera fija */}
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-4 py-2.5 sm:px-5">
@@ -176,7 +176,7 @@ export function DetailModal({
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <div className="grid gap-0 md:grid-cols-[1.02fr_1fr]">
             {/* columna visual */}
-            <div className="border-b border-line md:border-r md:border-b-0">
+            <div className="flex flex-col border-b border-line md:border-r md:border-b-0">
               <div className="relative p-4 pb-2">
                 {images.length ? (
                   <Cover
@@ -219,7 +219,7 @@ export function DetailModal({
                 </div>
               )}
 
-              <div className="flex items-center justify-between gap-2 border-t border-line px-4 py-2.5">
+              <div className="mt-auto flex items-center justify-between gap-2 border-t border-line px-4 py-2.5">
                 <div className="flex items-center gap-3 font-mono text-[10px] uppercase leading-none tracking-widest text-ink-3">
                   <span className="flex items-center gap-1 text-ink-2">
                     <Star size={11} className="fill-gold text-gold" /> {repo.stargazers_count}
@@ -240,7 +240,7 @@ export function DetailModal({
             </div>
 
             {/* columna datos */}
-            <div className="flex flex-col p-4 sm:p-5">
+            <div className="flex min-w-0 flex-col p-4 sm:p-5">
               <h2 className="font-display text-[1.85rem] font-semibold leading-[1.04] tracking-[-0.01em] text-ink sm:text-[2rem]">
                 {repo.name}
               </h2>

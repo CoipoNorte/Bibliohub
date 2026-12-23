@@ -43,14 +43,6 @@ export function Hero({
 }) {
   return (
     <header className="relative overflow-hidden border-b border-line">
-      {/* texto fantasma vertical */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-4 top-1/2 hidden -translate-y-1/2 rotate-90 font-mono text-[11px] uppercase tracking-[0.6em] text-ink-3/50 lg:block"
-      >
-        Catálogo · 2021 — 2026
-      </div>
-
       <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12">
         {/* barra superior */}
         <div className="flex items-center justify-between gap-4 border-b border-line py-3.5">
@@ -174,7 +166,7 @@ export function Hero({
             { k: "Con imagen", v: String(imgCount), s: "con registro visual" },
             { k: "Último pulso", v: fmtDate(lastPush), s: fmtRelative(lastPush) },
           ].map((it) => (
-            <div key={it.k} className="bg-paper px-3 py-4 sm:px-4">
+            <div key={it.k} className="bg-paper px-3 py-4 first:pl-0 sm:px-4 sm:first:pl-0">
               <div className="font-mono text-[9.5px] uppercase leading-none tracking-[0.18em] text-ink-3">{it.k}</div>
               <div className="mt-1.5 font-display text-2xl font-semibold leading-none text-ink sm:text-3xl">{it.v}</div>
               <div className="mt-1.5 font-mono text-[9.5px] uppercase leading-none tracking-[0.12em] text-ink-3">{it.s}</div>

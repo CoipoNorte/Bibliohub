@@ -271,7 +271,7 @@ export default function App() {
         live={live}
       />
 
-      <main id="catalogo" className="scroll-mt-32">
+      <main id="catalogo">
         <Controls
           query={query}
           onQuery={setQuery}

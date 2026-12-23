@@ -201,7 +201,7 @@ export function Controls({
           <div
             role="group"
             aria-label="Filtrar por lenguaje"
-            className="no-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-0.5"
+            className="chips-fade no-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-0.5"
           >
             <span className="mr-1 hidden shrink-0 font-mono text-[9px] uppercase leading-none tracking-[0.2em] text-ink-3 lg:inline">
               Clasificación

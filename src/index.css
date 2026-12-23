@@ -24,7 +24,7 @@
 html {
   background: var(--color-paper);
   scroll-behavior: smooth;
-  scroll-padding-top: 8.5rem;
+  scroll-padding-top: 5rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -134,6 +134,13 @@ body {
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* pista de desplazamiento en las filas de chips */
+@media (max-width: 639px) {
+  .chips-fade {
+    mask-image: linear-gradient(to right, #000 calc(100% - 26px), transparent 100%);
+  }
 }
 
 ::-webkit-scrollbar {
