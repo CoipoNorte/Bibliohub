@@ -191,9 +191,9 @@ export function DetailModal({
           }}
           className="min-h-0 flex-1 touch-pan-y overflow-y-auto overflow-x-hidden overscroll-contain"
         >
-          <div className="grid gap-0 md:grid-cols-[1.02fr_1fr]">
+          <div className="grid grid-cols-1 gap-0 md:grid-cols-[minmax(0,1.02fr)_minmax(0,1fr)]">
             {/* columna visual */}
-            <div className="flex flex-col border-b border-line md:border-r md:border-b-0">
+            <div className="flex min-w-0 flex-col border-b border-line md:border-r md:border-b-0">
               <div className="relative p-4 pb-2">
                 {images.length ? (
                   <Cover

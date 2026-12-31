@@ -35,3 +35,4 @@ No hay linter ni tests. `./deploy.sh` no solo despliega: reescribe `package.json
 - Las reglas de `src/index.css` fuera de `@layer` ganan a cualquier utilidad de Tailwind. `.duotone` define todas las transiciones de la portada; un `transition-*` en ese elemento no hace nada.
 - Tailwind 4 usa las propiedades `translate`, `scale` y `rotate`, no `transform`: usar `transition-[translate,...]`.
 - En las tarjetas, lo que deba moverse con la elevación del hover va dentro del bloque que se traslada.
+- La tira de miniaturas de `DetailModal` es más ancha que la pantalla: las columnas que la contienen necesitan `minmax(0,…)` y `min-w-0`, o la portada crece con ella. Al probar, usar un repo con galería larga (`Libreria-Online`).
