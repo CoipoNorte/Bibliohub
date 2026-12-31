@@ -33,8 +33,9 @@ tocar el código.
   restaura la búsqueda anterior.
 - **Carga progresiva** — la estantería amplía de 24 en 24 registros al bajar.
   El botón *Cargar más* sigue disponible como respaldo.
-- **Barra de filtros adaptable** — en móvil los filtros se pliegan tras un
-  botón con contador; buscador, orden y vista siempre miden lo mismo.
+- **Pensada para una mano** — en móvil, una barra inferior reúne buscar,
+  filtros, vista y subir. Filtros y fichas son hojas que se cierran
+  arrastrando hacia abajo o con «atrás»; deslizar a los lados cambia de ficha.
 - **Ficha completa por proyecto** — portada, galería de capturas (si el README
   las tiene), datos bibliográficos (clasificación, incorporación, última
   revisión, licencia, volumen), link a GitHub + demo en vivo, y *préstamo de
@@ -89,8 +90,7 @@ un único `index.html`, así que GitHub Pages lo sirve sin configurar rutas.
 
 ```
 Bibliohub/
-├─ deploy.bat              ← config + build + deploy automáticos (Windows)
-├─ deploy.sh               ← lo mismo para macOS / Linux
+├─ deploy.sh               ← config + build + deploy automáticos (macOS / Linux)
 ├─ index.html              ← título, fuentes, favicon SVG
 ├─ vite.config.ts          ← base "/Bibliohub/" (la pone el script)
 ├─ src/
@@ -99,9 +99,12 @@ Bibliohub/
 │  ├─ data/meta.ts         ← portadas curadas + snapshot offline
 │  ├─ lib/github.ts        ← API, caché, escaneo de READMEs, orden/filtros
 │  ├─ lib/url.ts           ← estado de la vista en la URL (deep links)
+│  ├─ lib/dialog.ts        ← foco de diálogos y detección de móvil
 │  └─ components/
 │     ├─ Hero.tsx          ← titular, sello giratorio, estadísticas
 │     ├─ Controls.tsx      ← buscador, orden, "Con imagen", lenguajes, vistas
+│     ├─ MobileBar.tsx     ← barra inferior en móvil
+│     ├─ FilterSheet.tsx   ← hoja de filtros y orden en móvil
 │     ├─ Cover.tsx         ← portada real (con respaldo) o cubierta generativa
 │     ├─ ProjectCard.tsx   ← ficha en cuadrícula
 │     ├─ ProjectRow.tsx    ← fila del índice
@@ -126,7 +129,11 @@ El repositorio vive en
 [github.com/CoipoNorte/Bibliohub](https://github.com/CoipoNorte/Bibliohub).
 Hay **dos caminos**:
 
-### Opción A — doble clic a `deploy.bat` (recomendada)
+### Opción A — `deploy.sh` (recomendada)
+
+```bash
+./deploy.sh "mensaje del commit"   # el mensaje es opcional
+```
 
 El script es auto-suficiente e idempotente. Hace los 6 pasos solo:
 
@@ -135,7 +142,8 @@ El script es auto-suficiente e idempotente. Hace los 6 pasos solo:
 3. Escribe `base: "/Bibliohub/"` en `vite.config.ts` (si ya existe, la refresca).
 4. Instala `gh-pages` si no está como devDependency.
 5. `npm install` → `npm run build` (genera `dist/`).
-6. Inicializa git si falta, conecta `origin` con el repo, sube `main`
+6. Inicializa git si falta, conecta `origin` con el repo, **guarda en un commit
+   todos los cambios pendientes**, sube `main`
    (si puede) y publica `dist/` en la rama **`gh-pages`**.
 
 > Si es la primera vez con git en la máquina, antes hay que identificarse:
@@ -144,16 +152,7 @@ El script es auto-suficiente e idempotente. Hace los 6 pasos solo:
 > git config --global user.email "tu@email.com"
 > ```
 
-### Opción B — `deploy.sh` (macOS / Linux)
-
-Mismo trabajo que `deploy.bat`, en bash:
-
-```bash
-chmod +x deploy.sh
-./deploy.sh
-```
-
-### Opción C — a mano
+### Opción B — a mano
 
 ```bash
 npm install

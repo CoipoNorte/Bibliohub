@@ -166,7 +166,7 @@ export function Hero({
             { k: "Con imagen", v: String(imgCount), s: "con registro visual" },
             { k: "Último pulso", v: fmtDate(lastPush), s: fmtRelative(lastPush) },
           ].map((it) => (
-            <div key={it.k} className="bg-paper px-3 py-4 first:pl-0 sm:px-4 sm:first:pl-0">
+            <div key={it.k} className="bg-paper px-3 py-4 max-md:odd:pl-0 sm:px-4 md:first:pl-0">
               <div className="font-mono text-[9.5px] uppercase leading-none tracking-[0.18em] text-ink-3">{it.k}</div>
               <div className="mt-1.5 font-display text-2xl font-semibold leading-none text-ink sm:text-3xl">{it.v}</div>
               <div className="mt-1.5 font-mono text-[9.5px] uppercase leading-none tracking-[0.12em] text-ink-3">{it.s}</div>

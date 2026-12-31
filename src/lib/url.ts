@@ -53,18 +53,22 @@ export function writeUrl(state: UrlState, mode: "push" | "replace" = "replace") 
   if (state.ficha) p.set("ficha", state.ficha);
 
   const qs = p.toString();
+  // `pushed` distingue una ficha abierta desde el catálogo de un enlace directo
+  const prev = window.history.state as { pushed?: boolean } | null;
+  const pushed = Boolean(state.ficha) && (mode === "push" || Boolean(prev?.pushed));
+  const entry = { ficha: state.ficha, pushed };
   const url = `${window.location.pathname}${qs ? `?${qs}` : ""}`;
   try {
-    if (mode === "push") window.history.pushState({ ficha: state.ficha }, "", url);
-    else window.history.replaceState({ ficha: state.ficha }, "", url);
+    if (mode === "push") window.history.pushState(entry, "", url);
+    else window.history.replaceState(entry, "", url);
   } catch {
     /* historial bloqueado */
   }
 }
 
-/** ¿La entrada actual del historial la abrió una ficha? */
+/** ¿La ficha actual se abrió desde el catálogo (y «atrás» vuelve a él)? */
 export function hasFichaEntry(): boolean {
   if (typeof window === "undefined") return false;
-  const state = window.history.state as { ficha?: string | null } | null;
-  return Boolean(state && state.ficha);
+  const state = window.history.state as { ficha?: string | null; pushed?: boolean } | null;
+  return Boolean(state?.ficha && state.pushed);
 }

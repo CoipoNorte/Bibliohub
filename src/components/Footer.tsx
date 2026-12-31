@@ -26,7 +26,7 @@ function Marquee({ langs }: { langs: LangCount[] }) {
 
 export function Footer({ langs, total }: { langs: LangCount[]; total: number }) {
   return (
-    <footer className="mt-16">
+    <footer className="mt-16 max-sm:pb-[calc(3.5rem+env(safe-area-inset-bottom))]">
       <Marquee langs={langs} />
 
       <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12">
@@ -72,7 +72,7 @@ export function Footer({ langs, total }: { langs: LangCount[]; total: number }) 
                 href={PROFILE.htmlUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2 rounded-sm border border-ink/70 px-3 py-1.5 font-mono text-[10px] uppercase tracking-widest text-ink transition-all hover:bg-ink hover:text-paper"
+                className="flex items-center gap-2 rounded-sm border border-ink/70 h-10 px-3 font-mono text-[10px] uppercase tracking-widest text-ink transition-colors hover:bg-ink hover:text-paper"
               >
                 <GhIcon size={12} /> Perfil GitHub
               </a>
@@ -80,7 +80,7 @@ export function Footer({ langs, total }: { langs: LangCount[]; total: number }) 
                 href={PROFILE.pagesUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2 rounded-sm border border-line-2 px-3 py-1.5 font-mono text-[10px] uppercase tracking-widest text-ink-2 transition-all hover:border-accent hover:text-accent"
+                className="flex items-center gap-2 rounded-sm border border-line-2 h-10 px-3 font-mono text-[10px] uppercase tracking-widest text-ink-2 transition-colors hover:border-accent hover:text-accent"
               >
                 Sitio personal
               </a>
@@ -92,7 +92,7 @@ export function Footer({ langs, total }: { langs: LangCount[]; total: number }) 
           <span>Biblioteca del Coipo — catálogo Nº CN-{total} · Iquique, Chile</span>
           <button
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="flex items-center gap-1.5 transition-colors hover:text-accent"
+            className="flex min-h-10 items-center gap-1.5 transition-colors hover:text-accent"
           >
             Volver a la estantería <ArrowUp size={11} />
           </button>

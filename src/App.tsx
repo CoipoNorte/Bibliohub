@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { RefreshCw, RotateCcw, Stamp } from "lucide-react";
 import { Hero } from "@/components/Hero";
 import { Controls } from "@/components/Controls";
@@ -7,6 +7,8 @@ import { ProjectCard } from "@/components/ProjectCard";
 import { ProjectRow } from "@/components/ProjectRow";
 import { DetailModal } from "@/components/DetailModal";
 import { Footer } from "@/components/Footer";
+import { FilterSheet } from "@/components/FilterSheet";
+import { MobileBar } from "@/components/MobileBar";
 import {
   fetchRepos,
   fmtRelative,
@@ -21,6 +23,7 @@ import {
   type ViewMode,
 } from "@/lib/github";
 import { hasFichaEntry, readUrl, writeUrl } from "@/lib/url";
+import { useIsMobile } from "@/lib/dialog";
 
 const PAGE = 24;
 
@@ -58,9 +61,38 @@ export default function App() {
     writeUrl({ q: query, sort, lang, onlyImg, view, ficha: selectedRef.current });
   }, [query, sort, lang, onlyImg, view]);
 
+  // ── hoja de filtros (móvil): ocupa una entrada del historial para que
+  // el gesto «atrás» la cierre sin perder los filtros recién elegidos ──
+  const isMobile = useIsMobile();
+  const [panelOpen, setPanelOpen] = useState(false);
+  const panelRef = useRef<"closed" | "open" | "closing">("closed");
+  const latest = useRef({ q: query, sort, lang, onlyImg, view, ficha: null });
+  useEffect(() => {
+    latest.current = { q: query, sort, lang, onlyImg, view, ficha: null };
+  }, [query, sort, lang, onlyImg, view]);
+
+  const openPanel = useCallback(() => {
+    if (panelRef.current !== "closed") return;
+    panelRef.current = "open";
+    window.history.pushState({ ficha: null }, "", window.location.href);
+    setPanelOpen(true);
+  }, []);
+
+  const closePanel = useCallback(() => {
+    if (panelRef.current !== "open") return;
+    panelRef.current = "closing";
+    window.history.back();
+  }, []);
+
   // el botón atrás/adelante del navegador restaura la vista
   useEffect(() => {
     const onPop = () => {
+      if (panelRef.current !== "closed") {
+        panelRef.current = "closed";
+        setPanelOpen(false);
+        writeUrl(latest.current);
+        return;
+      }
       const s = readUrl();
       setQuery(s.q);
       setSort(s.sort);
@@ -101,6 +133,23 @@ export default function App() {
   useEffect(() => {
     setLimit(PAGE);
   }, [query, sort, onlyImg, lang, view]);
+
+  // al cambiar filtros a media estantería, vuelve al inicio de los resultados
+  const mainRef = useRef<HTMLElement | null>(null);
+  const filterKey = JSON.stringify([query, sort, onlyImg, lang, view]);
+  const lastFilterKey = useRef(filterKey);
+  useEffect(() => {
+    if (lastFilterKey.current === filterKey) return;
+    lastFilterKey.current = filterKey;
+    const top = mainRef.current?.offsetTop ?? 0;
+    if (window.scrollY > top) window.scrollTo({ top, behavior: "instant" });
+  }, [filterKey]);
+
+  const focusSearch = useCallback(() => {
+    const top = mainRef.current?.offsetTop ?? 0;
+    if (window.scrollY < top) window.scrollTo({ top, behavior: "instant" });
+    searchRef.current?.focus({ preventScroll: true });
+  }, []);
 
   // ── derivados ──
   const langs = useMemo(() => {
@@ -186,9 +235,11 @@ export default function App() {
       const target = e.target as HTMLElement;
       const typing =
         /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) || target.isContentEditable;
-      if (e.key === "/" && !typing) {
+      if (panelRef.current !== "closed") {
+        if (e.key === "Escape") closePanel();
+      } else if (e.key === "/" && !typing && !selected) {
         e.preventDefault();
-        searchRef.current?.focus();
+        focusSearch();
       } else if (e.key === "Escape" && selected) {
         closeModal();
       } else if (selected && e.key === "ArrowRight") {
@@ -199,15 +250,17 @@ export default function App() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [selected, selectedIndex, gotoIndex, closeModal]);
+  }, [selected, selectedIndex, gotoIndex, closeModal, closePanel, focusSearch]);
 
-  // bloquea el scroll del fondo cuando hay ficha abierta
+  // bloquea el scroll del fondo cuando hay ficha u hoja abierta
+  const sheetVisible = panelOpen && isMobile;
+  const locked = Boolean(selected) || sheetVisible;
   useEffect(() => {
-    document.body.style.overflow = selected ? "hidden" : "";
+    document.body.style.overflow = locked ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
-  }, [selected]);
+  }, [locked]);
 
   // carga progresiva al llegar al final de la estantería
   const sentinelRef = useRef<HTMLDivElement | null>(null);
@@ -252,6 +305,7 @@ export default function App() {
   );
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen">
       <div className="grain-overlay" aria-hidden="true" />
       <div className="vignette" aria-hidden="true" />
@@ -271,7 +325,7 @@ export default function App() {
         live={live}
       />
 
-      <main id="catalogo">
+      <main id="catalogo" ref={mainRef}>
         <Controls
           query={query}
           onQuery={setQuery}
@@ -292,10 +346,10 @@ export default function App() {
 
         <section className="mx-auto max-w-[1400px] px-4 sm:px-8 lg:px-12">
           {/* línea de estado */}
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line py-2.5">
+          <div className="flex items-center justify-between gap-x-4 border-b border-line py-2.5">
             <p
               aria-live="polite"
-              className="font-mono text-[10px] uppercase leading-none tracking-[0.18em] text-ink-3"
+              className="font-mono text-[10px] uppercase leading-normal tracking-[0.08em] text-ink-3 sm:tracking-[0.18em]"
             >
               <span className="text-ink">{filtered.length}</span>{" "}
               {filtered.length === 1 ? "registro" : "registros"}
@@ -311,11 +365,14 @@ export default function App() {
             <button
               onClick={doSync}
               disabled={syncing}
+              aria-label="Sincronizar con GitHub"
               title={live ? "Volver a sincronizar con GitHub" : "Reintentar sincronización con GitHub"}
-              className="inline-flex h-7 items-center gap-1.5 rounded-full border border-line-2 px-2.5 font-mono text-[10px] uppercase leading-none tracking-[0.12em] text-ink-2 transition-colors hover:border-ink-3 hover:text-accent disabled:opacity-50"
+              className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border border-line-2 px-2.5 pointer-coarse:h-10 pointer-coarse:px-3.5 font-mono text-[10px] uppercase leading-none tracking-[0.12em] text-ink-2 transition-colors hover:border-ink-3 hover:text-accent disabled:opacity-50"
             >
               <RefreshCw size={11} className={syncing ? "animate-spin" : ""} />
-              {syncAt ? `sync ${fmtRelative(new Date(syncAt).toISOString())}` : "sincronizar"}
+              <span className="hidden sm:inline">
+                {syncAt ? `sync ${fmtRelative(new Date(syncAt).toISOString())}` : "sincronizar"}
+              </span>
             </button>
           </div>
 
@@ -386,11 +443,39 @@ export default function App() {
 
       <Footer langs={langs} total={repos.length} />
 
-      {/* ficha */}
+      <MobileBar
+        view={view}
+        activeCount={(lang ? 1 : 0) + (onlyImg ? 1 : 0)}
+        filtersOpen={sheetVisible}
+        onSearch={focusSearch}
+        onFilters={openPanel}
+        onView={setView}
+        onTop={() => window.scrollTo({ top: 0 })}
+      />
+
+      <AnimatePresence>
+        {sheetVisible && (
+          <FilterSheet
+            sort={sort}
+            onSort={setSort}
+            langs={langs}
+            lang={lang}
+            onLang={setLang}
+            onlyImg={onlyImg}
+            onOnlyImg={setOnlyImg}
+            imgCount={imgCount}
+            resultCount={filtered.length}
+            hasFilters={hasFilters}
+            onReset={resetFilters}
+            onClose={closePanel}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* ficha: sin key por repo, para que cambiar de ficha no reabra el panel */}
       <AnimatePresence>
         {selectedRepo && (
           <DetailModal
-            key={selectedRepo.name}
             repo={selectedRepo}
             index={Math.max(selectedIndex, 0)}
             total={pool.length}
@@ -402,5 +487,6 @@ export default function App() {
         )}
       </AnimatePresence>
     </div>
+    </MotionConfig>
   );
 }

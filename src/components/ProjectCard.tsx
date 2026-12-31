@@ -22,17 +22,16 @@ export function ProjectCard({
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, delay: Math.min(index, 11) * 0.025, ease: [0.22, 1, 0.36, 1] }}
-      className="group relative"
+      className="relative"
     >
       <button
         onClick={() => onOpen(repo)}
-        className="relative block w-full cursor-pointer text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
+        className="group block w-full cursor-pointer text-left focus:outline-none"
         aria-label={`Abrir ficha de ${repo.name}`}
       >
-        {/* lomo del libro */}
-        <span className="absolute top-0 left-0 z-10 h-full w-[3px] origin-top scale-y-0 bg-accent transition-transform duration-300 group-hover:scale-y-100" />
-
-        <div className="card-shadow rounded-[3px] border border-line bg-card transition-all duration-300 group-hover:-translate-y-1.5 group-hover:card-shadow-hover overflow-hidden">
+        <div className="card-shadow relative overflow-hidden rounded-[3px] border border-line bg-card transition-[translate,scale,box-shadow] duration-300 ease-out group-hover:-translate-y-1 group-hover:card-shadow-hover group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-accent group-active:scale-[0.985]">
+          {/* lomo del libro: dentro de la ficha para que se eleve con ella */}
+          <span className="absolute inset-y-0 left-0 z-10 w-[3px] origin-top scale-y-0 bg-accent transition-[scale] duration-300 ease-out group-hover:scale-y-100" />
           {/* cabecera de ficha */}
           <div className="flex items-center justify-between px-3.5 pt-2.5 pb-2 font-mono text-[10px] uppercase leading-none tracking-[0.18em] text-ink-3">
             <span>Ficha Nº {pad(index)}</span>
@@ -68,7 +67,7 @@ export function ProjectCard({
               </h3>
               <ArrowUpRight
                 size={17}
-                className="mt-1 shrink-0 text-ink-3 transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent"
+                className="mt-1 shrink-0 text-ink-3 transition-[translate,color] duration-300 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent"
               />
             </div>
             <p className="mt-1.5 line-clamp-2 min-h-[2.4em] text-[0.82rem] leading-snug text-ink-2">

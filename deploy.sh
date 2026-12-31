@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # ─────────────────────────────────────────────────────────────
 #  Bibliohub · despliegue automático a GitHub Pages (Linux / macOS)
-#  Equivalente a deploy.bat: prepara scripts, compila, sube main
-#  y publica dist/ en la rama gh-pages.
+#  Prepara scripts, compila, sube main y publica dist/ en gh-pages.
+#
+#  Uso: ./deploy.sh ["mensaje del commit"]
 # ─────────────────────────────────────────────────────────────
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -66,7 +67,7 @@ git remote get-url origin >/dev/null 2>&1 || git remote add origin "$REPO_URL"
 if [ -n "$(git status --porcelain)" ]; then
   echo "  Guardando cambios pendientes..."
   git add -A
-  git commit -m "Bibliohub: navegación moderna (URL, botón atrás, ficha)" || true
+  git commit -m "${1:-Bibliohub: actualización del catálogo}"
 fi
 
 git push -u origin main || {

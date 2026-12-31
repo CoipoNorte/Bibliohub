@@ -102,7 +102,7 @@ export function GenerativeCover({
         {initials(name)}
       </div>
       <div
-        className="absolute right-2.5 bottom-2.5 font-mono uppercase tracking-widest"
+        className="absolute right-2.5 top-2.5 font-mono uppercase tracking-widest"
         style={{ color: pal.fg, opacity: 0.6, fontSize: "8px" }}
       >
         registro visual pendiente
@@ -154,7 +154,7 @@ export function Cover({
         onLoad={() => setLoaded(true)}
         onError={() => setIdx((i) => i + 1)}
         className={cn(
-          "duotone h-full w-full object-cover transition-all duration-700 group-hover:scale-[1.04]",
+          "duotone h-full w-full object-cover group-hover:scale-[1.04]",
           loaded ? "opacity-100" : "opacity-0",
           imgClassName
         )}

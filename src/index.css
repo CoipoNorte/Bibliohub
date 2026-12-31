@@ -25,11 +25,31 @@ html {
   background: var(--color-paper);
   scroll-behavior: smooth;
   scroll-padding-top: 5rem;
+  /* evita que el contenido salte al bloquear el scroll con una ficha abierta */
+  scrollbar-gutter: stable;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+}
+
+/* el ancla compensa el scroll-padding: la barra fija ya vive dentro de main */
+#catalogo {
+  scroll-margin-top: -5rem;
+}
+
+button,
+a,
+select {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (max-width: 639.98px) {
+  html {
+    scroll-padding-bottom: 5rem;
   }
 }
 
@@ -51,9 +71,7 @@ body {
 .grain-overlay {
   pointer-events: none;
   position: fixed;
-  inset: -50%;
-  width: 200%;
-  height: 200%;
+  inset: 0;
   z-index: 30;
   opacity: 0.55;
   mix-blend-mode: multiply;
@@ -117,10 +135,25 @@ body {
 
 .duotone {
   filter: sepia(0.5) saturate(0.72) contrast(0.94) brightness(1.0);
-  transition: filter 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  /* fuera de capas: pisa cualquier transition-* de Tailwind, por eso van todas aquí */
+  transition:
+    filter 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    scale 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.4s ease;
 }
-.group:hover .duotone {
-  filter: sepia(0.08) saturate(1.05) contrast(1.02);
+@media (hover: hover) {
+  .group:hover .duotone {
+    filter: sepia(0.08) saturate(1.05) contrast(1.02);
+  }
+}
+/* sin hover (táctil) las portadas se ven a color desde el principio */
+@media (hover: none) {
+  .duotone {
+    filter: sepia(0.08) saturate(1.05) contrast(1.02);
+  }
+  .grain-overlay {
+    mix-blend-mode: normal;
+  }
 }
 
 .stamp-frame {
@@ -134,13 +167,6 @@ body {
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
-}
-
-/* pista de desplazamiento en las filas de chips */
-@media (max-width: 639px) {
-  .chips-fade {
-    mask-image: linear-gradient(to right, #000 calc(100% - 26px), transparent 100%);
-  }
 }
 
 ::-webkit-scrollbar {
@@ -171,20 +197,23 @@ select option {
   letter-spacing: normal;
 }
 
-kbd.key {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 20px;
-  height: 20px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  line-height: 1;
-  border: 1px solid var(--color-line-2);
-  border-bottom-width: 2px;
-  border-radius: 4px;
-  background: var(--color-card);
-  color: var(--color-ink-2);
+/* en capa, para que `hidden` y compañía puedan pisarla */
+@layer components {
+  kbd.key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 1;
+    border: 1px solid var(--color-line-2);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background: var(--color-card);
+    color: var(--color-ink-2);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
