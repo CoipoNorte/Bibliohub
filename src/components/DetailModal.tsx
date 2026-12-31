@@ -197,9 +197,9 @@ export function DetailModal({
               <div className="relative p-4 pb-2">
                 {images.length ? (
                   <Cover
+                    natural
                     key={images[activeImg] ?? images[0]}
                     repo={{ ...repo, img: images[activeImg] ?? images[0] }}
-                    tag={`exp. ${pad(index)}`}
                     className="aspect-[4/3] w-full rounded-[3px] border border-line-2"
                   />
                 ) : (
@@ -231,7 +231,7 @@ export function DetailModal({
                           : "border-line-2 opacity-60 hover:opacity-100"
                       )}
                     >
-                      <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" />
+                      <img src={src} alt="" loading="lazy" className="h-full w-full bg-paper-2 object-contain" />
                     </button>
                   ))}
                 </div>

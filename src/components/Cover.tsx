@@ -126,11 +126,14 @@ export function Cover({
   tag,
   className,
   imgClassName,
+  natural = false,
 }: {
   repo: Repo;
   tag?: string;
   className?: string;
   imgClassName?: string;
+  /** el marco toma la proporción de la imagen en vez de encajarla en uno fijo */
+  natural?: boolean;
 }) {
   const urls = useMemo(
     () => [repo.img, repo.imgFb].filter(Boolean) as string[],
@@ -143,7 +146,7 @@ export function Cover({
     return <GenerativeCover name={repo.name} tag={tag} className={className} />;
   }
   return (
-    <div className={cn("relative overflow-hidden", className)}>
+    <div className={cn("relative overflow-hidden bg-paper-2", className, natural && loaded && "aspect-auto")}>
       {!loaded && <div className="absolute inset-0 animate-pulse bg-paper-2" />}
       <img
         key={urls[idx]}
@@ -154,7 +157,8 @@ export function Cover({
         onLoad={() => setLoaded(true)}
         onError={() => setIdx((i) => i + 1)}
         className={cn(
-          "duotone h-full w-full object-cover group-hover:scale-[1.04]",
+          "duotone block h-full w-full object-contain group-hover:scale-[1.04]",
+          natural && loaded && "h-auto max-h-[60dvh]",
           loaded ? "opacity-100" : "opacity-0",
           imgClassName
         )}
